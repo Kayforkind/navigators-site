@@ -2459,7 +2459,409 @@ footer {
   .nlm-grid, .detail-grid, .step-cards, .manual-grid { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr; }
 }
+/* ---- Free Member Pass Nav Button, Inline Card & Modal ---- */
+.member-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  background: rgba(45, 212, 191, 0.12);
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, transform 0.15s;
+}
+.member-nav-btn:hover {
+  background: rgba(45, 212, 191, 0.22);
+  border-color: var(--cyan);
+  transform: translateY(-1px);
+}
+.member-nav-btn.is-member {
+  border-color: rgba(110, 231, 183, 0.4);
+  background: rgba(110, 231, 183, 0.1);
+  color: #6ee7b7;
+  cursor: default;
+}
+.member-inline {
+  margin: 28px 0 34px;
+  padding: 26px 28px;
+  border-radius: 20px;
+  border: 1px solid rgba(45, 212, 191, 0.34);
+  background: linear-gradient(145deg, rgba(16, 26, 44, 0.94), rgba(10, 15, 27, 0.98));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+.member-inline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.member-inline-kicker {
+  display: inline-block;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+.member-inline h2 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+  color: var(--fg);
+}
+.member-inline p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.93rem;
+  max-width: 720px;
+}
+.member-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+}
+@media (max-width: 860px) {
+  .member-grid { grid-template-columns: 1fr; }
+}
+.nl-field label {
+  display: block;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.nl-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #070b14;
+  color: var(--fg);
+  font-size: 14px;
+  font-family: inherit;
+}
+.nl-field input:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.2);
+}
+.nl-submit-btn {
+  padding: 11px 20px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(135deg, var(--cyan), var(--sky));
+  color: #041019;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s, transform 0.15s;
+}
+.nl-submit-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.nl-submit-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+.nl-consent-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.nl-consent-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #cbd5e1;
+}
+.nl-consent-row input[type="checkbox"] {
+  accent-color: var(--cyan);
+  width: 15px;
+  height: 15px;
+}
+.nl-status-msg {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 18px;
+}
+.nl-status-msg.ok { color: #6ee7b7; }
+.nl-status-msg.err { color: #fca5a5; }
+.nl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.nl-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 7, 14, 0.84);
+  backdrop-filter: blur(8px);
+}
+.nl-modal-bg.open { display: flex; }
+.nl-modal {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  border-radius: 20px;
+  border: 1px solid rgba(45, 212, 191, 0.38);
+  background: linear-gradient(160deg, #0f172a, #090e1a);
+  padding: 28px 26px 24px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+  color: var(--fg);
+}
+.nl-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nl-modal-close:hover { color: var(--fg); border-color: var(--cyan); }
+.nl-modal h3 { margin: 6px 0 8px; font-size: 1.45rem; line-height: 1.2; }
+.nl-modal .nl-sub { margin: 0 0 18px; font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
+.nl-modal-fields { display: flex; flex-direction: column; gap: 12px; }
+.nl-modal-foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
 """
+
+MEMBER_INLINE_HTML = """    <section id="member-pass" class="member-inline" aria-label="Free Member Pass Registration">
+      <div class="member-inline-head">
+        <div>
+          <span class="member-inline-kicker">✦ FREE MEMBER PASS · PRODUCT &amp; TOOL UPDATES</span>
+          <h2>Unlock full access &amp; get new NavigatorLabs tools first</h2>
+          <p>Register once with your name, email, and city/country to unlock uninterrupted access across navigatorslab.com and receive new local-first tool releases. 100% of file processing still stays strictly inside your browser tab.</p>
+        </div>
+      </div>
+      <form id="nlInlineForm" novalidate>
+        <input type="text" name="company_fax" class="nl-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="member-grid">
+          <div class="nl-field">
+            <label for="nlInName">Full Name *</label>
+            <input id="nlInName" name="name" type="text" required minlength="2" maxlength="80" placeholder="Alex Rivera" autocomplete="name">
+          </div>
+          <div class="nl-field">
+            <label for="nlInEmail">Email Address *</label>
+            <input id="nlInEmail" name="email" type="email" required maxlength="254" placeholder="you@company.com" autocomplete="email">
+          </div>
+          <div class="nl-field">
+            <label for="nlInLoc">City / Country *</label>
+            <input id="nlInLoc" name="location" type="text" required minlength="2" maxlength="100" placeholder="Austin, TX, US" autocomplete="country-name">
+          </div>
+          <button type="submit" class="nl-submit-btn">Unlock Free Pass →</button>
+        </div>
+        <div class="nl-consent-row">
+          <label><input type="checkbox" name="marketingConsent" checked> Send me new NavigatorLabs tool launches, updates &amp; founder notes</label>
+          <span>Zero file uploads · One signup unlocks `/` &amp; `/tools/`</span>
+        </div>
+        <div class="nl-status-msg" id="nlInlineMsg" role="status" aria-live="polite"></div>
+      </form>
+    </section>"""
+
+MEMBER_MODAL_HTML = """  <div class="nl-modal-bg" id="nlMemberModal" role="dialog" aria-modal="true" aria-labelledby="nlModalTitle">
+    <div class="nl-modal">
+      <button type="button" class="nl-modal-close" id="nlModalClose" aria-label="Close signup dialog">&times;</button>
+      <span class="member-inline-kicker">✦ NAVIGATORSLAB FREE MEMBER PASS</span>
+      <h3 id="nlModalTitle">Continue free with a quick registration</h3>
+      <p class="nl-sub">Enter your name, email, and location once to keep exploring all 16 apps and 24 in-browser tools without interruptions and receive release updates.</p>
+      <form id="nlModalForm" novalidate>
+        <input type="text" name="company_fax" class="nl-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="nl-modal-fields">
+          <div class="nl-field">
+            <label for="nlModName">Full Name *</label>
+            <input id="nlModName" name="name" type="text" required minlength="2" maxlength="80" placeholder="Alex Rivera" autocomplete="name">
+          </div>
+          <div class="nl-field">
+            <label for="nlModEmail">Email Address *</label>
+            <input id="nlModEmail" name="email" type="email" required maxlength="254" placeholder="you@company.com" autocomplete="email">
+          </div>
+          <div class="nl-field">
+            <label for="nlModLoc">City / Country *</label>
+            <input id="nlModLoc" name="location" type="text" required minlength="2" maxlength="100" placeholder="Austin, TX, US" autocomplete="country-name">
+          </div>
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#cbd5e1;cursor:pointer;margin-top:2px">
+            <input type="checkbox" name="marketingConsent" checked style="accent-color:var(--cyan);margin-top:3px">
+            <span>Yes, send me NavigatorLabs product launches, tool updates &amp; marketing notes (unsubscribe anytime)</span>
+          </label>
+          <button type="submit" class="nl-submit-btn" style="width:100%;margin-top:4px">Unlock Free Access →</button>
+        </div>
+        <div class="nl-status-msg" id="nlModalMsg" role="status" aria-live="polite"></div>
+      </form>
+      <div class="nl-modal-foot">
+        <strong>Privacy guarantee:</strong> 100% of file processing stays inside your browser tab — your files are never uploaded. We only store the name, email, and location you enter above. Questions? Visit <a href="https://insights.navigatorslab.com/contact" style="color:var(--cyan)">Contact Us</a> or <a href="https://insights.navigatorslab.com/privacy" style="color:var(--cyan)">Privacy</a>.
+      </div>
+    </div>
+  </div>"""
+
+MEMBER_GATE_SCRIPT = """  <script>
+    (function () {
+      var UNLOCK_KEY = 'nl-member-v1';
+      var VISITS_KEY = 'nl-visits-v1';
+      var BOT_RE = /headlesschrome|googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|exasearchbot|claudebot|gptbot|oai-searchbot|perplexitybot|epochal|reflectionbot|ahrefsbot|semrushbot|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|linkedinbot|applebot|navhome-verify/i;
+      var isAutomated = Boolean(navigator.webdriver) || BOT_RE.test(navigator.userAgent || '');
+      var modalBg = document.getElementById('nlMemberModal');
+      var modalClose = document.getElementById('nlModalClose');
+      var openBtn = document.getElementById('nlOpenSignup');
+      var inlineSec = document.getElementById('member-pass');
+      var geoLoaded = false;
+      var requiredMode = false;
+
+      function isUnlocked() {
+        try { return localStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { return false; }
+      }
+      function markUnlocked() {
+        try { localStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
+        if (openBtn) {
+          openBtn.textContent = '✓ Member Unlocked';
+          openBtn.classList.add('is-member');
+        }
+        if (inlineSec) inlineSec.style.display = 'none';
+        closeModal(true);
+      }
+      function fetchGeo() {
+        if (geoLoaded) return;
+        geoLoaded = true;
+        fetch('/apps/subscribe', { method: 'GET', cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (!d || !d.suggestedLocation) return;
+            ['nlInLoc', 'nlModLoc'].forEach(function (id) {
+              var inp = document.getElementById(id);
+              if (inp && !inp.value.trim()) inp.value = d.suggestedLocation;
+            });
+          })
+          .catch(function () {});
+      }
+      function openModal(isRequired) {
+        if (!modalBg) return;
+        requiredMode = Boolean(isRequired);
+        if (modalClose) modalClose.style.display = requiredMode ? 'none' : '';
+        modalBg.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        fetchGeo();
+      }
+      function closeModal(force) {
+        if (!modalBg || (requiredMode && !force)) return;
+        modalBg.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+      function wireForm(formId, msgId, sourceName) {
+        var form = document.getElementById(formId);
+        var msg = document.getElementById(msgId);
+        if (!form) return;
+        form.addEventListener('focusin', fetchGeo, { once: true });
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var btn = form.querySelector('button[type="submit"]');
+          var name = (form.elements.name && form.elements.name.value || '').trim();
+          var email = (form.elements.email && form.elements.email.value || '').trim();
+          var loc = (form.elements.location && form.elements.location.value || '').trim();
+          var hp = (form.elements.company_fax && form.elements.company_fax.value || '').trim();
+          var consent = form.elements.marketingConsent ? Boolean(form.elements.marketingConsent.checked) : true;
+          if (msg) { msg.className = 'nl-status-msg'; msg.textContent = ''; }
+          if (name.length < 2) { if (msg) { msg.className = 'nl-status-msg err'; msg.textContent = 'Please enter your name (at least 2 characters).'; } return; }
+          if (!email || email.indexOf('@') < 1) { if (msg) { msg.className = 'nl-status-msg err'; msg.textContent = 'Please enter a valid email address.'; } return; }
+          if (loc.length < 2) { if (msg) { msg.className = 'nl-status-msg err'; msg.textContent = 'Please enter your city or country.'; } return; }
+          if (btn) btn.disabled = true;
+          fetch('/apps/subscribe', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ name: name, email: email, location: loc, marketingConsent: consent, company_fax: hp, source: sourceName })
+          })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+            .then(function (res) {
+              if (!res.ok || !res.body || !res.body.ok) {
+                if (msg) { msg.className = 'nl-status-msg err'; msg.textContent = (res.body && res.body.error) || 'Could not save signup — please try again.'; }
+                return;
+              }
+              if (msg) { msg.className = 'nl-status-msg ok'; msg.textContent = 'Welcome to NavigatorLabs! Your access is unlocked.'; }
+              setTimeout(markUnlocked, 500);
+            })
+            .catch(function () {
+              if (msg) { msg.className = 'nl-status-msg err'; msg.textContent = 'Network issue — please try again in a moment.'; }
+            })
+            .finally(function () { if (btn) btn.disabled = false; });
+        });
+      }
+
+      wireForm('nlInlineForm', 'nlInlineMsg', 'navigatorslab-home-inline');
+      wireForm('nlModalForm', 'nlModalMsg', 'navigatorslab-home');
+
+      if (openBtn) {
+        if (isUnlocked()) {
+          openBtn.textContent = '✓ Member Unlocked';
+          openBtn.classList.add('is-member');
+          if (inlineSec) inlineSec.style.display = 'none';
+        } else {
+          openBtn.addEventListener('click', function () { openModal(false); });
+        }
+      }
+      if (modalClose) modalClose.addEventListener('click', function () { closeModal(false); });
+      if (modalBg) modalBg.addEventListener('click', function (e) { if (e.target === modalBg) closeModal(false); });
+
+      var params = new URLSearchParams(window.location.search || '');
+      if (params.get('signup') === '1' && !isUnlocked()) {
+        openModal(false);
+        return;
+      }
+
+      if (isAutomated || isUnlocked()) return;
+
+      var visits = [];
+      try {
+        var raw = sessionStorage.getItem(VISITS_KEY);
+        visits = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(visits)) visits = [];
+      } catch (e) { visits = []; }
+      var path = window.location.pathname || '/';
+      if (visits.indexOf(path) === -1) {
+        visits.push(path);
+        try { sessionStorage.setItem(VISITS_KEY, JSON.stringify(visits.slice(-20))); } catch (e) {}
+      }
+      if (visits.length >= 2) {
+        openModal(true);
+        return;
+      }
+
+      var scrolled = false;
+      var elapsed20 = false;
+      function maybeOpen() {
+        if (!isUnlocked() && scrolled && elapsed20 && (!modalBg || !modalBg.classList.contains('open'))) {
+          openModal(true);
+        }
+      }
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > 180) { scrolled = true; maybeOpen(); }
+      }, { passive: true });
+      setTimeout(function () { elapsed20 = true; maybeOpen(); }, 20000);
+      setTimeout(function () { if (!isUnlocked() && (!modalBg || !modalBg.classList.contains('open'))) openModal(true); }, 35000);
+    })();
+  </script>"""
 
 
 def render_home() -> str:
@@ -2547,6 +2949,7 @@ def render_home() -> str:
         <a href="https://navigatorslab.com/tools/">24 Browser Tools</a>
         <a href="https://navigatorslab.com/reimagine/">Reimagine</a>
         <a href="https://github.com/Kayforkind">GitHub</a>
+        <button type="button" class="member-nav-btn" id="nlOpenSignup">✦ Free Member Pass</button>
         <a class="cta-pill" href="https://navigatorslab.com/tools/">Launch Tools Suite →</a>
       </nav>
     </div>
@@ -2594,6 +2997,8 @@ def render_home() -> str:
         </div>
       </div>
     </section>
+
+{MEMBER_INLINE_HTML}
 
     <section id="catalog" aria-label="Applications Catalog">
       <div class="filter-bar">
@@ -2661,6 +3066,8 @@ def render_home() -> str:
       if (search) search.addEventListener('input', applyFilter);
     }})();
   </script>
+{MEMBER_MODAL_HTML}
+{MEMBER_GATE_SCRIPT}
 </body>
 </html>
 """
@@ -2744,6 +3151,7 @@ def render_detail(a: dict[str, str]) -> str:
         <a href="/#overview">🎬 Master Video Guide</a>
         <a href="https://navigatorslab.com/tools/">24 Browser Tools</a>
         <a href="{repo_url}">GitHub Repo</a>
+        <button type="button" class="member-nav-btn" id="nlOpenSignup">✦ Free Member Pass</button>
       </nav>
     </div>
   </header>
@@ -2859,6 +3267,8 @@ def render_detail(a: dict[str, str]) -> str:
       <a href="{repo_url}">{repo_url}</a>
     </footer>
   </main>
+{MEMBER_MODAL_HTML}
+{MEMBER_GATE_SCRIPT}
 </body>
 </html>
 """
@@ -2946,9 +3356,149 @@ def main() -> None:
         f"const H_HTML = {json.dumps(HEADERS_HTML)};\n"
         f"const H_CSS = {json.dumps(HEADERS_CSS)};\n"
         f"const H_SW = {json.dumps(headers_sw)};\n"
-        """function handle(request) {
+        """const SUB_RATE = new Map();
+const SUB_LIMIT = 10;
+const SUB_WINDOW_MS = 600000;
+const SUB_ALLOWED_ORIGINS = new Set([
+  "https://navigatorslab.com",
+  "https://www.navigatorslab.com"
+]);
+function subJson(obj, status) {
+  return new Response(JSON.stringify(obj), {
+    status: status || 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "x-served-by": "navigatorslab-home"
+    }
+  });
+}
+function geoFromReq(request) {
+  const cf = request.cf || {};
+  const city = (request.headers.get("cf-ipcity") || cf.city || "").trim();
+  const region = (request.headers.get("cf-region") || cf.region || "").trim();
+  const country = (request.headers.get("cf-ipcountry") || cf.country || "").trim().toUpperCase();
+  if (!country || country === "XX" || country === "T1") return null;
+  const parts = [];
+  if (city) parts.push(city);
+  if (region && region.toLowerCase() !== city.toLowerCase()) parts.push(region);
+  if (parts.length > 0) {
+    parts.push(country);
+    return parts.join(", ");
+  }
+  try {
+    const dn = new Intl.DisplayNames(["en"], { type: "region" });
+    return dn.of(country) || country;
+  } catch (e) {
+    return country;
+  }
+}
+function cleanText(raw, minLen, maxLen) {
+  if (typeof raw !== "string") return null;
+  const s = raw.replace(/[\\u0000-\\u001F<>]/g, " ").replace(/\\s+/g, " ").trim().slice(0, maxLen);
+  return s.length >= minLen ? s : null;
+}
+function cleanEmail(raw) {
+  if (typeof raw !== "string") return null;
+  const e = raw.trim().toLowerCase();
+  if (e.length < 6 || e.length > 254 || /\\s/.test(e)) return null;
+  const parts = e.split("@");
+  if (parts.length !== 2) return null;
+  const local = parts[0], domain = parts[1];
+  if (!local || local.length > 64) return null;
+  if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)) return null;
+  if (!/^[a-z0-9-]+(\\.[a-z0-9-]+)+$/.test(domain)) return null;
+  if (domain.endsWith(".invalid") || domain.endsWith(".test")) return null;
+  return e;
+}
+async function handleSubscribe(request) {
+  if (request.method === "GET") {
+    return subJson({ ok: true, suggestedLocation: geoFromReq(request) }, 200);
+  }
+  if (request.method !== "POST") {
+    return subJson({ error: "Method not allowed" }, 405);
+  }
+  const origin = request.headers.get("origin");
+  if (origin && !SUB_ALLOWED_ORIGINS.has(origin) && !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/.test(origin)) {
+    return subJson({ error: "Origin not allowed" }, 403);
+  }
+  const clen = Number(request.headers.get("content-length") || 0);
+  if (clen > 16384) {
+    return subJson({ error: "Payload too large" }, 413);
+  }
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const now = Date.now();
+  const win = SUB_RATE.get(ip);
+  if (!win || now > win.reset) {
+    SUB_RATE.set(ip, { count: 1, reset: now + SUB_WINDOW_MS });
+  } else if (++win.count > SUB_LIMIT) {
+    return subJson({ error: "Too many attempts — please wait a few minutes." }, 429);
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return subJson({ error: "Send JSON: { name, email, location }" }, 400);
+  }
+  if (body && typeof body.company_fax === "string" && body.company_fax.trim() !== "") {
+    return subJson({ ok: true, created: false }, 200);
+  }
+  const email = cleanEmail(body && body.email);
+  if (!email) return subJson({ error: "Please enter a valid email address." }, 400);
+  const name = cleanText(body && body.name, 2, 80);
+  if (!name) return subJson({ error: "Please enter your name (at least 2 characters)." }, 400);
+  const location = cleanText(body && body.location, 2, 100);
+  if (!location) return subJson({ error: "Please enter your city or country." }, 400);
+  const safeSource = cleanText(body && body.source, 2, 40) || "navigatorslab-home";
+  const detectedGeo = geoFromReq(request) || undefined;
+  const marketingConsent = !(body && body.marketingConsent === false);
+  const kv = typeof STORE_KV !== "undefined" ? STORE_KV : null;
+  if (!kv) {
+    return subJson({ error: "Subscriber store unavailable." }, 503);
+  }
+  let store = { subscribers: [] };
+  try {
+    const raw = await kv.get("subscribers.json", "text");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.subscribers)) store = parsed;
+    }
+  } catch (e) {
+    store = { subscribers: [] };
+  }
+  let created = false;
+  const existing = store.subscribers.find(function (s) { return s && s.email === email; });
+  if (existing) {
+    existing.name = name;
+    existing.location = location;
+    if (detectedGeo) existing.detectedGeo = detectedGeo;
+    existing.marketingConsent = marketingConsent;
+    existing.tags = Array.from(new Set([].concat(existing.tags || [], ["Developer tooling"])));
+    existing.updatedAt = now;
+    if (!existing.source) existing.source = safeSource;
+  } else {
+    created = true;
+    store.subscribers.push({
+      email: email,
+      name: name,
+      location: location,
+      detectedGeo: detectedGeo,
+      marketingConsent: marketingConsent,
+      tags: ["Developer tooling"],
+      addedAt: now,
+      source: safeSource
+    });
+  }
+  await kv.put("subscribers.json", JSON.stringify(store));
+  return subJson({ ok: true, created: created, total: store.subscribers.length }, 200);
+}
+async function handle(request) {
   const url = new URL(request.url);
   const p = url.pathname;
+  if (p === "/apps/subscribe" || p === "/apps/subscribe/") {
+    return handleSubscribe(request);
+  }
   if (p === "/apps/__diag__") {
     const hd = {};
     request.headers.forEach(function (v, k) { hd[k] = v; });

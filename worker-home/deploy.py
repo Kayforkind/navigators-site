@@ -80,7 +80,13 @@ def deploy_worker(script: bytes):
         "body_part": "script",
         "compatibility_date": "2026-09-01",
         "usage_model": "standard",
-        "bindings": [],
+        "bindings": [
+            {
+                "type": "kv_namespace",
+                "name": "STORE_KV",
+                "namespace_id": "dfa08252e1d94c1ca98985dfb89bc1f7",
+            }
+        ],
     }
     boundary = "----navhome7f3a2b1c9d"
     head = (

@@ -2,3 +2,7 @@
 worker/node_modules/
 # scripts/verify-claims.cjs clones reimagine-it here when no sibling clone exists
 .cache/
+worker-home/public/
+worker-home/dist/
+worker-home/worker.js
+
