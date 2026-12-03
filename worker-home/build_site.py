@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import pathlib
+import re
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "public"
@@ -1890,21 +1891,23 @@ a:hover { color: var(--cyan); }
 .site-nav-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   font-weight: 800;
-  font-size: 18px;
+  font-size: 17px;
   color: var(--fg);
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .brand-logo .dot {
   width: 10px;
@@ -1913,20 +1916,24 @@ a:hover { color: var(--cyan); }
   background: var(--cyan);
   box-shadow: 0 0 12px var(--cyan);
 }
-.brand-logo span { color: var(--cyan); font-weight: 600; font-size: 13px; padding: 2px 8px; border-radius: 999px; background: rgba(45, 212, 191, 0.12); border: 1px solid rgba(45, 212, 191, 0.3); }
+.brand-logo span { color: var(--cyan); font-weight: 600; font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: rgba(45, 212, 191, 0.12); border: 1px solid rgba(45, 212, 191, 0.3); }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   flex-wrap: wrap;
-  font-size: 13.5px;
+  font-size: 13px;
+}
+.nav-links a, .nav-links button { white-space: nowrap; }
+@media (min-width: 1180px) {
+  .site-nav-inner, .nav-links { flex-wrap: nowrap; }
 }
 .nav-links a { color: var(--muted); font-weight: 500; }
 .nav-links a:hover { color: var(--fg); }
 .nav-links a.cta-pill {
   color: #041019;
   background: linear-gradient(135deg, var(--cyan), var(--sky));
-  padding: 7px 15px;
+  padding: 7px 14px;
   border-radius: 999px;
   font-weight: 700;
 }
@@ -2640,6 +2647,20 @@ footer {
 .nl-modal h3 { margin: 6px 0 8px; font-size: 1.45rem; line-height: 1.2; }
 .nl-modal .nl-sub { margin: 0 0 18px; font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
 .nl-modal-fields { display: flex; flex-direction: column; gap: 12px; }
+.nl-modal-skip {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 6px 4px;
+  margin-top: 2px;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nl-modal-skip:hover { color: var(--fg); }
 .nl-modal-foot {
   margin-top: 14px;
   padding-top: 12px;
@@ -2709,6 +2730,7 @@ MEMBER_MODAL_HTML = """  <div class="nl-modal-bg" id="nlMemberModal" role="dialo
             <span>Yes, send me NavigatorLabs product launches, tool updates &amp; marketing notes (unsubscribe anytime)</span>
           </label>
           <button type="submit" class="nl-submit-btn" style="width:100%;margin-top:4px">Unlock Free Access →</button>
+          <button type="button" class="nl-modal-skip" id="nlModalSkip">Continue browsing →</button>
         </div>
         <div class="nl-status-msg" id="nlModalMsg" role="status" aria-live="polite"></div>
       </form>
@@ -2722,17 +2744,21 @@ MEMBER_GATE_SCRIPT = """  <script>
     (function () {
       var UNLOCK_KEY = 'nl-member-v1';
       var VISITS_KEY = 'nl-visits-v1';
+      var DISMISSED_KEY = 'nl-dismissed-v1';
       var BOT_RE = /headlesschrome|googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|exasearchbot|claudebot|gptbot|oai-searchbot|perplexitybot|epochal|reflectionbot|ahrefsbot|semrushbot|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|linkedinbot|applebot|navhome-verify/i;
       var isAutomated = Boolean(navigator.webdriver) || BOT_RE.test(navigator.userAgent || '');
       var modalBg = document.getElementById('nlMemberModal');
       var modalClose = document.getElementById('nlModalClose');
+      var modalSkip = document.getElementById('nlModalSkip');
       var openBtn = document.getElementById('nlOpenSignup');
       var inlineSec = document.getElementById('member-pass');
       var geoLoaded = false;
-      var requiredMode = false;
 
       function isUnlocked() {
         try { return localStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { return false; }
+      }
+      function isDismissed() {
+        try { return sessionStorage.getItem(DISMISSED_KEY) === '1'; } catch (e) { return false; }
       }
       function markUnlocked() {
         try { localStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
@@ -2741,7 +2767,7 @@ MEMBER_GATE_SCRIPT = """  <script>
           openBtn.classList.add('is-member');
         }
         if (inlineSec) inlineSec.style.display = 'none';
-        closeModal(true);
+        closeModal(false);
       }
       function fetchGeo() {
         if (geoLoaded) return;
@@ -2757,16 +2783,18 @@ MEMBER_GATE_SCRIPT = """  <script>
           })
           .catch(function () {});
       }
-      function openModal(isRequired) {
+      function openModal() {
         if (!modalBg) return;
-        requiredMode = Boolean(isRequired);
-        if (modalClose) modalClose.style.display = requiredMode ? 'none' : '';
+        if (modalClose) modalClose.style.display = '';
         modalBg.classList.add('open');
         document.body.style.overflow = 'hidden';
         fetchGeo();
       }
-      function closeModal(force) {
-        if (!modalBg || (requiredMode && !force)) return;
+      function closeModal(rememberDismiss) {
+        if (!modalBg) return;
+        if (rememberDismiss && !isAutomated) {
+          try { sessionStorage.setItem(DISMISSED_KEY, '1'); } catch (e) {}
+        }
         modalBg.classList.remove('open');
         document.body.style.overflow = '';
       }
@@ -2818,19 +2846,20 @@ MEMBER_GATE_SCRIPT = """  <script>
           openBtn.classList.add('is-member');
           if (inlineSec) inlineSec.style.display = 'none';
         } else {
-          openBtn.addEventListener('click', function () { openModal(false); });
+          openBtn.addEventListener('click', function () { openModal(); });
         }
       }
-      if (modalClose) modalClose.addEventListener('click', function () { closeModal(false); });
-      if (modalBg) modalBg.addEventListener('click', function (e) { if (e.target === modalBg) closeModal(false); });
+      if (modalClose) modalClose.addEventListener('click', function () { closeModal(true); });
+      if (modalSkip) modalSkip.addEventListener('click', function () { closeModal(true); });
+      if (modalBg) modalBg.addEventListener('click', function (e) { if (e.target === modalBg) closeModal(true); });
 
       var params = new URLSearchParams(window.location.search || '');
       if (params.get('signup') === '1' && !isUnlocked()) {
-        openModal(false);
+        openModal();
         return;
       }
 
-      if (isAutomated || isUnlocked()) return;
+      if (isAutomated || isUnlocked() || isDismissed()) return;
 
       var visits = [];
       try {
@@ -2844,22 +2873,22 @@ MEMBER_GATE_SCRIPT = """  <script>
         try { sessionStorage.setItem(VISITS_KEY, JSON.stringify(visits.slice(-20))); } catch (e) {}
       }
       if (visits.length >= 2) {
-        openModal(true);
+        openModal();
         return;
       }
 
       var scrolled = false;
       var elapsed20 = false;
       function maybeOpen() {
-        if (!isUnlocked() && scrolled && elapsed20 && (!modalBg || !modalBg.classList.contains('open'))) {
-          openModal(true);
+        if (!isUnlocked() && !isDismissed() && scrolled && elapsed20 && (!modalBg || !modalBg.classList.contains('open'))) {
+          openModal();
         }
       }
       window.addEventListener('scroll', function () {
         if (window.scrollY > 180) { scrolled = true; maybeOpen(); }
       }, { passive: true });
       setTimeout(function () { elapsed20 = true; maybeOpen(); }, 20000);
-      setTimeout(function () { if (!isUnlocked() && (!modalBg || !modalBg.classList.contains('open'))) openModal(true); }, 35000);
+      setTimeout(function () { if (!isUnlocked() && !isDismissed() && (!modalBg || !modalBg.classList.contains('open'))) openModal(); }, 35000);
     })();
   </script>"""
 
@@ -2882,7 +2911,12 @@ def render_home() -> str:
         gsteps = g.get("guideSteps", [])
         step_pills = []
         for idx, st in enumerate(gsteps[:4], 1):
-            short_t = html.escape(st.get("title", f"Step {idx}").split("&")[0].strip()[:26])
+            raw_t = re.sub(r"^Step\s+\d+:\s*", "", st.get("title", f"Step {idx}"), flags=re.I)
+            raw_t = raw_t.split("&")[0].strip()
+            if len(raw_t) > 30:
+                cut = raw_t[:30].rsplit(" ", 1)[0].rstrip(",:- ")
+                raw_t = (cut or raw_t[:29]) + "…"
+            short_t = html.escape(raw_t)
             step_pills.append(f"<span><b>{idx}.</b> {short_t}</span>")
         pills_html = "".join(step_pills)
 
