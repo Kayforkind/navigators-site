@@ -2704,12 +2704,12 @@ MEMBER_INLINE_HTML = """    <section id="member-pass" class="member-inline" aria
       </form>
     </section>"""
 
-MEMBER_MODAL_HTML = """  <div class="nl-modal-bg" id="nlMemberModal" role="dialog" aria-modal="true" aria-labelledby="nlModalTitle">
+MEMBER_MODAL_HTML = """  <div class="nl-modal-bg" id="nlMemberModal" role="dialog" aria-modal="true" aria-labelledby="nlModalTitle" data-testid="nl-member-modal">
     <div class="nl-modal">
       <button type="button" class="nl-modal-close" id="nlModalClose" aria-label="Close signup dialog">&times;</button>
-      <span class="member-inline-kicker">✦ NAVIGATORSLAB FREE MEMBER PASS</span>
-      <h3 id="nlModalTitle">Continue free with a quick registration</h3>
-      <p class="nl-sub">Enter your name, email, and location once to keep exploring all 16 apps and 24 in-browser tools without interruptions and receive release updates.</p>
+      <span class="member-inline-kicker" id="nlModalKicker">✦ NAVIGATORSLAB FREE MEMBER PASS</span>
+      <h3 id="nlModalTitle">Subscribe free to continue exploring NavigatorLabs</h3>
+      <p class="nl-sub" id="nlModalSub">Enter your name, email, and location once to unlock permanent, uninterrupted access across all 16 apps, 24 browser tools, and PDF Studio.</p>
       <form id="nlModalForm" novalidate>
         <input type="text" name="company_fax" class="nl-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="nl-modal-fields">
@@ -2729,8 +2729,7 @@ MEMBER_MODAL_HTML = """  <div class="nl-modal-bg" id="nlMemberModal" role="dialo
             <input type="checkbox" name="marketingConsent" checked style="accent-color:var(--cyan);margin-top:3px">
             <span>Yes, send me NavigatorLabs product launches, tool updates &amp; marketing notes (unsubscribe anytime)</span>
           </label>
-          <button type="submit" class="nl-submit-btn" style="width:100%;margin-top:4px">Unlock Free Access →</button>
-          <button type="button" class="nl-modal-skip" id="nlModalSkip">Continue browsing →</button>
+          <button type="submit" class="nl-submit-btn" style="width:100%;margin-top:4px">Subscribe &amp; Unlock Free Access →</button>
         </div>
         <div class="nl-status-msg" id="nlModalMsg" role="status" aria-live="polite"></div>
       </form>
@@ -2743,31 +2742,58 @@ MEMBER_MODAL_HTML = """  <div class="nl-modal-bg" id="nlMemberModal" role="dialo
 MEMBER_GATE_SCRIPT = """  <script>
     (function () {
       var UNLOCK_KEY = 'nl-member-v1';
-      var VISITS_KEY = 'nl-visits-v1';
-      var DISMISSED_KEY = 'nl-dismissed-v1';
+      var FIRST_SEEN_KEY = 'nl-first-seen-v1';
+      var DEFAULT_GATE_MS = 60000;
       var BOT_RE = /headlesschrome|googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|exasearchbot|claudebot|gptbot|oai-searchbot|perplexitybot|epochal|reflectionbot|ahrefsbot|semrushbot|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|linkedinbot|applebot|navhome-verify/i;
-      var isAutomated = Boolean(navigator.webdriver) || BOT_RE.test(navigator.userAgent || '');
+      var params = new URLSearchParams(window.location.search || '');
+      var forceSignup = params.get('signup') === '1';
+      var rawGateMs = params.get('gate_ms');
+      var hasGateOverride = rawGateMs !== null && rawGateMs.trim() !== '' && !isNaN(Number(rawGateMs));
+      var gateAfterMs = hasGateOverride ? Math.max(1000, Math.min(DEFAULT_GATE_MS, Math.round(Number(rawGateMs)))) : DEFAULT_GATE_MS;
+      var isAutomated = (Boolean(navigator.webdriver) || BOT_RE.test(navigator.userAgent || '')) && !forceSignup && !hasGateOverride;
       var modalBg = document.getElementById('nlMemberModal');
       var modalClose = document.getElementById('nlModalClose');
-      var modalSkip = document.getElementById('nlModalSkip');
+      var modalKicker = document.getElementById('nlModalKicker');
+      var modalTitle = document.getElementById('nlModalTitle');
+      var modalSub = document.getElementById('nlModalSub');
       var openBtn = document.getElementById('nlOpenSignup');
       var inlineSec = document.getElementById('member-pass');
       var geoLoaded = false;
+      var locked = false;
+      var memoryFirstSeen = null;
 
       function isUnlocked() {
         try { return localStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { return false; }
       }
-      function isDismissed() {
-        try { return sessionStorage.getItem(DISMISSED_KEY) === '1'; } catch (e) { return false; }
+      function readOrInitFirstSeen() {
+        var now = Date.now();
+        try {
+          var raw = localStorage.getItem(FIRST_SEEN_KEY);
+          if (raw) {
+            var parsed = parseInt(raw, 10);
+            if (!isNaN(parsed) && parsed > 1700000000000 && parsed <= now + 60000) {
+              memoryFirstSeen = parsed;
+              return parsed;
+            }
+          }
+          localStorage.setItem(FIRST_SEEN_KEY, String(now));
+        } catch (e) {}
+        if (memoryFirstSeen === null) memoryFirstSeen = now;
+        return memoryFirstSeen;
       }
       function markUnlocked() {
+        locked = false;
         try { localStorage.setItem(UNLOCK_KEY, '1'); } catch (e) {}
         if (openBtn) {
           openBtn.textContent = '✓ Member Unlocked';
           openBtn.classList.add('is-member');
         }
         if (inlineSec) inlineSec.style.display = 'none';
-        closeModal(false);
+        if (modalBg) {
+          modalBg.classList.remove('open');
+          modalBg.setAttribute('data-gate-mode', 'closed');
+        }
+        document.body.style.overflow = '';
       }
       function fetchGeo() {
         if (geoLoaded) return;
@@ -2783,19 +2809,25 @@ MEMBER_GATE_SCRIPT = """  <script>
           })
           .catch(function () {});
       }
-      function openModal() {
+      function openModal(isLocked) {
         if (!modalBg) return;
-        if (modalClose) modalClose.style.display = '';
+        if (isLocked) locked = true;
+        modalBg.setAttribute('data-gate-mode', locked ? 'required' : 'voluntary');
+        if (modalClose) modalClose.style.display = locked ? 'none' : '';
+        if (modalKicker) modalKicker.textContent = locked ? '✦ FREE SUBSCRIPTION REQUIRED' : '✦ NAVIGATORSLAB FREE MEMBER PASS';
+        if (modalTitle) modalTitle.textContent = locked ? 'Subscribe free to continue exploring NavigatorLabs' : 'Continue free with a quick registration';
+        if (modalSub) modalSub.textContent = locked
+          ? 'Your 1-minute preview has ended. Enter your name, email, and location once to unlock permanent, uninterrupted access across navigatorslab.com.'
+          : 'Enter your name, email, and location once to unlock permanent, uninterrupted access across all 16 apps, 24 browser tools, and PDF Studio.';
         modalBg.classList.add('open');
         document.body.style.overflow = 'hidden';
         fetchGeo();
       }
-      function closeModal(rememberDismiss) {
+      function closeModalIfAllowed() {
+        if (locked && !isUnlocked()) return;
         if (!modalBg) return;
-        if (rememberDismiss && !isAutomated) {
-          try { sessionStorage.setItem(DISMISSED_KEY, '1'); } catch (e) {}
-        }
         modalBg.classList.remove('open');
+        modalBg.setAttribute('data-gate-mode', 'closed');
         document.body.style.overflow = '';
       }
       function wireForm(formId, msgId, sourceName) {
@@ -2828,7 +2860,7 @@ MEMBER_GATE_SCRIPT = """  <script>
                 return;
               }
               if (msg) { msg.className = 'nl-status-msg ok'; msg.textContent = 'Welcome to NavigatorLabs! Your access is unlocked.'; }
-              setTimeout(markUnlocked, 500);
+              setTimeout(markUnlocked, 400);
             })
             .catch(function () {
               if (msg) { msg.className = 'nl-status-msg err'; msg.textContent = 'Network issue — please try again in a moment.'; }
@@ -2846,49 +2878,48 @@ MEMBER_GATE_SCRIPT = """  <script>
           openBtn.classList.add('is-member');
           if (inlineSec) inlineSec.style.display = 'none';
         } else {
-          openBtn.addEventListener('click', function () { openModal(); });
+          openBtn.addEventListener('click', function () {
+            var fs = readOrInitFirstSeen();
+            openModal(Date.now() - fs >= gateAfterMs);
+          });
         }
       }
-      if (modalClose) modalClose.addEventListener('click', function () { closeModal(true); });
-      if (modalSkip) modalSkip.addEventListener('click', function () { closeModal(true); });
-      if (modalBg) modalBg.addEventListener('click', function (e) { if (e.target === modalBg) closeModal(true); });
+      if (modalClose) modalClose.addEventListener('click', closeModalIfAllowed);
+      if (modalBg) modalBg.addEventListener('click', function (e) { if (e.target === modalBg) closeModalIfAllowed(); });
 
-      var params = new URLSearchParams(window.location.search || '');
-      if (params.get('signup') === '1' && !isUnlocked()) {
-        openModal();
-        return;
-      }
+      if (isAutomated || isUnlocked()) return;
 
-      if (isAutomated || isUnlocked() || isDismissed()) return;
+      var firstSeen = readOrInitFirstSeen();
 
-      var visits = [];
-      try {
-        var raw = sessionStorage.getItem(VISITS_KEY);
-        visits = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(visits)) visits = [];
-      } catch (e) { visits = []; }
-      var path = window.location.pathname || '/';
-      if (visits.indexOf(path) === -1) {
-        visits.push(path);
-        try { sessionStorage.setItem(VISITS_KEY, JSON.stringify(visits.slice(-20))); } catch (e) {}
-      }
-      if (visits.length >= 2) {
-        openModal();
-        return;
-      }
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modalBg && modalBg.classList.contains('open')) {
+          if (locked && !isUnlocked()) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+          } else {
+            closeModalIfAllowed();
+          }
+        }
+      }, true);
 
-      var scrolled = false;
-      var elapsed20 = false;
-      function maybeOpen() {
-        if (!isUnlocked() && !isDismissed() && scrolled && elapsed20 && (!modalBg || !modalBg.classList.contains('open'))) {
-          openModal();
+      function enforceGate() {
+        if (isUnlocked()) {
+          markUnlocked();
+          return;
+        }
+        if (Date.now() - firstSeen >= gateAfterMs) {
+          openModal(true);
         }
       }
-      window.addEventListener('scroll', function () {
-        if (window.scrollY > 180) { scrolled = true; maybeOpen(); }
-      }, { passive: true });
-      setTimeout(function () { elapsed20 = true; maybeOpen(); }, 20000);
-      setTimeout(function () { if (!isUnlocked() && !isDismissed() && (!modalBg || !modalBg.classList.contains('open'))) openModal(); }, 35000);
+
+      if (forceSignup && Date.now() - firstSeen < gateAfterMs) {
+        openModal(false);
+      }
+
+      enforceGate();
+      var remaining = Math.max(0, gateAfterMs - (Date.now() - firstSeen));
+      setTimeout(enforceGate, remaining);
+      setInterval(enforceGate, 1000);
     })();
   </script>"""
 
