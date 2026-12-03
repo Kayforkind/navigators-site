@@ -2970,7 +2970,7 @@ def render_home() -> str:
 <body>
   <div class="aurora-bg"></div>
   <div class="announce-bar">
-    <b>✦ LOCAL-FIRST SOFTWARE STUDIO</b> · 16 Repositories · 24 Browser &amp; Agent Tools · Narrated Live-UI Step-by-Step Usage Guides
+    <b>✦ LOCAL-FIRST SOFTWARE STUDIO</b> · 16 Repositories · 24 Browser &amp; Agent Tools · <a href="https://insights.navigatorslab.com/">Daily Tech Insights</a> · <a href="https://insights.navigatorslab.com/launch">Launch Feed</a>
     <a href="https://navigatorslab.com/tools/">Explore all 24 browser tools &amp; guides →</a>
   </div>
   <header class="site-nav">
@@ -3055,7 +3055,7 @@ def render_home() -> str:
 
     <footer>
       <span>NavigatorLabs · Open-source, local-first software studio (<a href="https://github.com/Kayforkind">github.com/Kayforkind</a>)</span>
-      <span><a href="https://navigatorslab.com/tools/">24 Browser Tools</a> · <a href="https://navigatorslab.com/pdf-studio/">PDF Studio</a> · <a href="https://navigatorslab.com/reimagine/">Reimagine</a> · <a href="https://navigatorslab.com/tools/status.html">Live Verification Status</a></span>
+      <span><a href="https://insights.navigatorslab.com/">Tech Insights</a> · <a href="https://insights.navigatorslab.com/launch">Launch Feed</a> · <a href="https://navigatorslab.com/tools/">24 Browser Tools</a> · <a href="https://navigatorslab.com/pdf-studio/">PDF Studio</a> · <a href="https://navigatorslab.com/reimagine/">Reimagine</a> · <a href="https://navigatorslab.com/tools/status.html">Live Verification Status</a></span>
     </footer>
   </main>
 
