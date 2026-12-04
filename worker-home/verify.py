@@ -27,7 +27,7 @@ SLUGS = [
     ("health-claims", "Kayforkind/health-claims"),
 ]
 
-HOME_TITLE = "<title>NavigatorLabs Product library</title>"
+HOME_TITLE = "<title>NavigatorsLab — Local-First Open-Source Software &amp; AI Tools</title>"
 
 
 def fetch(url, retries=2):
@@ -69,6 +69,7 @@ def home_worker(h):
 
 CHECKS = [
     ("homepage title", f"{BASE}/", lambda b, h: HOME_TITLE in b),
+    ("homepage canonical + OG + JSON-LD SEO", f"{BASE}/", lambda b, h: 'rel="canonical" href="https://navigatorslab.com/"' in b and 'property="og:image"' in b and 'name="twitter:card"' in b and 'application/ld+json' in b),
     ("homepage served by home worker", f"{BASE}/", lambda b, h: home_worker(h)),
     ("homepage has AdSense ownership meta", f"{BASE}/", lambda b, h: 'name="google-adsense-account" content="ca-pub-2056965961729778"' in b),
     (
@@ -93,7 +94,14 @@ CHECKS = [
     (
         f"app page {s} -> {repo}",
         f"{BASE}/apps/{s}/",
-        lambda b, h, _s=None, repo=repo: "<title>" in b and f"https://github.com/{repo}" in b and "Important caveat" in b and home_worker(h),
+        lambda b, h, _st=None, slug=s, repo=repo: (
+            "<title>" in b
+            and f"https://github.com/{repo}" in b
+            and "Important caveat" in b
+            and f'rel="canonical" href="https://navigatorslab.com/apps/{slug}/"' in b
+            and 'application/ld+json' in b
+            and home_worker(h)
+        ),
     )
     for s, repo in SLUGS
 ] + [

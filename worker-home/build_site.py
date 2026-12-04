@@ -2989,15 +2989,37 @@ def render_home() -> str:
         )
     chap_html = "\n".join(chap_btns)
 
+    home_title_esc = html.escape(HOME_TITLE_TEXT)
+    home_desc_esc = html.escape(HOME_DESC_TEXT, quote=True)
+    home_ld = render_home_json_ld()
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NavigatorLabs Product library</title>
-  <meta name="description" content="NavigatorLabs open-source product library: 16 apps across browser tools, PDF editing, HTML redesign, MCP servers, and developer utilities — with narrated step-by-step usage videos and complete user guides.">
+  <title>{home_title_esc}</title>
+  <meta name="description" content="{home_desc_esc}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://navigatorslab.com/">
+  <link rel="icon" href="{FAVICON_DATA_URI}">
+  <meta name="theme-color" content="#0b0f17">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NavigatorsLab">
+  <meta property="og:title" content="{home_title_esc}">
+  <meta property="og:description" content="{home_desc_esc}">
+  <meta property="og:url" content="https://navigatorslab.com/">
+  <meta property="og:image" content="https://navigatorslab.com/tools/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="NavigatorsLab — Local-First Open-Source Software and 24 Browser Tools">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{home_title_esc}">
+  <meta name="twitter:description" content="{home_desc_esc}">
+  <meta name="twitter:image" content="https://navigatorslab.com/tools/og-image.png">
   <meta name="google-adsense-account" content="ca-pub-2056965961729778">
   <link rel="stylesheet" href="/apps/style.css">
+  {home_ld}
 </head>
 <body>
   <div class="aurora-bg"></div>
@@ -3007,7 +3029,7 @@ def render_home() -> str:
   </div>
   <header class="site-nav">
     <div class="site-nav-inner">
-      <a class="brand-logo" href="/"><span class="dot"></span> NavigatorLabs <span>LOCAL-FIRST</span></a>
+      <a class="brand-logo" href="/"><span class="dot"></span> NavigatorsLab <span>LOCAL-FIRST</span></a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#overview">🎬 Hands-On Video Guide</a>
         <a href="#catalog">16-App Library</a>
@@ -3023,10 +3045,10 @@ def render_home() -> str:
 
   <main class="wrap">
     <section class="hero-sec">
-      <div class="eyebrow-pill">NavigatorLabs Product library · 16 apps &amp; 24 local-first tools</div>
+      <div class="eyebrow-pill">NavigatorsLab Product Library · 16 apps &amp; 24 local-first tools</div>
       <h1>Software that stays on your machine.<br><span class="grad">With narrated usage tutorials &amp; step-by-step user guides.</span></h1>
       <p class="lede">
-        Every tool in the NavigatorLabs library processes your files locally in your browser tab or local CLI — complete with spoken step-by-step screen walkthroughs, UI control references, and verified output examples.
+        Every tool in the NavigatorsLab library processes your files locally in your browser tab or local CLI — complete with spoken step-by-step screen walkthroughs, UI control references, and verified output examples.
       </p>
       <div class="hero-actions">
         <a class="btn primary" href="#overview">▶ Watch Hands-On Usage Guide</a>
@@ -3086,7 +3108,7 @@ def render_home() -> str:
     </section>
 
     <footer>
-      <span>NavigatorLabs · Open-source, local-first software studio (<a href="https://github.com/Kayforkind">github.com/Kayforkind</a>)</span>
+      <span>NavigatorsLab · Open-source, local-first software studio (<a href="https://github.com/Kayforkind">github.com/Kayforkind</a>)</span>
       <span><a href="https://insights.navigatorslab.com/">Tech Insights</a> · <a href="https://insights.navigatorslab.com/launch">Launch Feed</a> · <a href="https://navigatorslab.com/tools/">24 Browser Tools</a> · <a href="https://navigatorslab.com/pdf-studio/">PDF Studio</a> · <a href="https://navigatorslab.com/reimagine/">Reimagine</a> · <a href="https://navigatorslab.com/tools/status.html">Live Verification Status</a></span>
     </footer>
   </main>
@@ -3197,21 +3219,45 @@ def render_detail(a: dict[str, str]) -> str:
             other_links.append(f'<a class="btn" style="padding:6px 12px;font-size:12.5px" href="/apps/{o["slug"]}/">{html.escape(o["name"])}</a>')
     others_html = "\n        ".join(other_links)
 
+    seo_title = html.escape(detail_seo_title(a["name"]))
+    seo_desc = html.escape(clamp_desc(a["summary"], 156), quote=True)
+    canon_url = f"https://navigatorslab.com/apps/{a['slug']}/"
+    og_img = f"https://navigatorslab.com/tools/og-{tid}.png"
+    detail_ld = render_detail_json_ld(a, gsteps)
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{name} — Step-by-Step User Guide &amp; Video Tutorial — NavigatorLabs</title>
-  <meta name="description" content="{summary}">
+  <title>{seo_title}</title>
+  <meta name="description" content="{seo_desc}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{canon_url}">
+  <link rel="icon" href="{FAVICON_DATA_URI}">
+  <meta name="theme-color" content="#0b0f17">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="NavigatorsLab">
+  <meta property="og:title" content="{seo_title}">
+  <meta property="og:description" content="{seo_desc}">
+  <meta property="og:url" content="{canon_url}">
+  <meta property="og:image" content="{og_img}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{name} — Step-by-Step User Guide on NavigatorsLab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{seo_title}">
+  <meta name="twitter:description" content="{seo_desc}">
+  <meta name="twitter:image" content="{og_img}">
   <meta name="google-adsense-account" content="ca-pub-2056965961729778">
   <link rel="stylesheet" href="/apps/style.css">
+  {detail_ld}
 </head>
 <body>
   <div class="aurora-bg"></div>
   <header class="site-nav">
     <div class="site-nav-inner">
-      <a class="brand-logo" href="/"><span class="dot"></span> NavigatorLabs <span>USER GUIDE &amp; DEMO</span></a>
+      <a class="brand-logo" href="/"><span class="dot"></span> NavigatorsLab <span>USER GUIDE &amp; DEMO</span></a>
       <nav class="nav-links">
         <a href="/">← All 16 apps</a>
         <a href="#user-guide">📖 4-Step User Guide</a>
@@ -3323,7 +3369,7 @@ def render_detail(a: dict[str, str]) -> str:
     </div>
 
     <div class="panel-box" style="margin-top:20px">
-      <h2>Explore all 16 NavigatorLabs apps</h2>
+      <h2>Explore all 16 NavigatorsLab apps</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
         {others_html}
       </div>
@@ -3378,6 +3424,167 @@ HEADERS_TXT = {
     "x-content-type-options": "nosniff",
     "x-served-by": "navigatorslab-home",
 }
+
+
+FAVICON_DATA_URI = (
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
+    "%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E"
+    "%3Cpath d='M8 23 16 9l8 14' fill='none' stroke='%232dd4bf' stroke-width='2.6' stroke-linejoin='round'/%3E"
+    "%3Ccircle cx='16' cy='9' r='2.4' fill='%232dd4bf'/%3E%3C/svg%3E"
+)
+HOME_TITLE_TEXT = "NavigatorsLab — Local-First Open-Source Software & AI Tools"
+HOME_DESC_TEXT = (
+    "NavigatorsLab open-source software studio: 24 private browser tools, PDF Studio, "
+    "Reimagine, MCP servers & narrated user guides — 100% local, zero uploads."
+)
+
+
+def clamp_desc(text: str, max_len: int = 156) -> str:
+    clean = re.sub(r"\s+", " ", text or "").strip()
+    if len(clean) <= max_len:
+        return clean
+    cut = clean[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return f"{cut}…"
+
+
+def detail_seo_title(name: str) -> str:
+    full = f"{name} — User Guide & Video | NavigatorsLab"
+    if len(full) <= 60:
+        return full
+    med = f"{name} — Guide | NavigatorsLab"
+    if len(med) <= 60:
+        return med
+    short = f"{name} | NavigatorsLab"
+    if len(short) <= 60:
+        return short
+    return clamp_desc(name, 44) + " | NavigatorsLab"
+
+
+def json_ld_script(obj: dict) -> str:
+    # Prevent accidental </script> breakout inside JSON-LD blocks.
+    raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{raw}</script>'
+
+
+def render_home_json_ld() -> str:
+    items = [
+        {
+            "@type": "ListItem",
+            "position": idx,
+            "name": a["name"],
+            "url": f"https://navigatorslab.com/apps/{a['slug']}/",
+        }
+        for idx, a in enumerate(APPS, 1)
+    ]
+    return json_ld_script(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Organization",
+                    "name": "NavigatorsLab",
+                    "alternateName": "NavigatorLabs",
+                    "url": "https://navigatorslab.com/",
+                    "logo": "https://navigatorslab.com/tools/og-image.png",
+                    "sameAs": [
+                        "https://github.com/Kayforkind",
+                        "https://insights.navigatorslab.com/",
+                    ],
+                },
+                {
+                    "@type": "WebSite",
+                    "name": "NavigatorsLab",
+                    "alternateName": "NavigatorLabs",
+                    "url": "https://navigatorslab.com/",
+                    "description": HOME_DESC_TEXT,
+                },
+                {
+                    "@type": "CollectionPage",
+                    "name": HOME_TITLE_TEXT,
+                    "url": "https://navigatorslab.com/",
+                    "description": HOME_DESC_TEXT,
+                    "mainEntity": {
+                        "@type": "ItemList",
+                        "numberOfItems": len(items),
+                        "itemListElement": items,
+                    },
+                },
+                {
+                    "@type": "VideoObject",
+                    "name": "NavigatorsLab Hands-On Step-by-Step Usage Guide",
+                    "description": (
+                        "Spoken walkthrough showing real files dropped in, UI controls configured, "
+                        "and verified outputs saved across 9 flagship and core NavigatorsLab apps."
+                    ),
+                    "thumbnailUrl": "https://navigatorslab.com/tools/shots/notebooklm-overview.jpg",
+                    "contentUrl": "https://navigatorslab.com/tools/videos/notebooklm-overview.mp4",
+                    "uploadDate": "2026-11-01T00:00:00Z",
+                },
+            ],
+        }
+    )
+
+
+def render_detail_json_ld(a: dict[str, str], gsteps: list[dict[str, str]]) -> str:
+    slug = a["slug"]
+    tid = a["tid"]
+    url = f"https://navigatorslab.com/apps/{slug}/"
+    og_img = f"https://navigatorslab.com/tools/og-{tid}.png"
+    desc = clamp_desc(a["summary"], 156)
+    repo_url = f"https://github.com/Kayforkind/{a['repo']}"
+    graph: list[dict] = [
+        {
+            "@type": "SoftwareApplication",
+            "name": a["name"],
+            "applicationCategory": "DeveloperApplication" if a["cat"] == "agents" else "UtilitiesApplication",
+            "operatingSystem": "Any modern web browser, Windows, macOS, Linux",
+            "url": a["live"] or url,
+            "image": og_img,
+            "description": desc,
+            "isAccessibleForFree": True,
+            "license": "https://opensource.org/licenses/MIT",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "codeRepository": repo_url,
+            "author": {
+                "@type": "Organization",
+                "name": "NavigatorsLab",
+                "url": "https://navigatorslab.com/",
+            },
+        },
+        {
+            "@type": "VideoObject",
+            "name": f"{a['name']} — Narrated Step-by-Step Tutorial",
+            "description": desc,
+            "thumbnailUrl": f"https://navigatorslab.com/tools/shots/{tid}.jpg",
+            "contentUrl": f"https://navigatorslab.com/tools/videos/{tid}.mp4",
+            "uploadDate": "2026-11-01T00:00:00Z",
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "NavigatorsLab", "item": "https://navigatorslab.com/"},
+                {"@type": "ListItem", "position": 2, "name": a["name"], "item": url},
+            ],
+        },
+    ]
+    if gsteps:
+        graph.append(
+            {
+                "@type": "HowTo",
+                "name": f"How to use {a['name']}",
+                "description": desc,
+                "step": [
+                    {
+                        "@type": "HowToStep",
+                        "position": idx,
+                        "name": st.get("title", f"Step {idx}"),
+                        "text": st.get("instruction", ""),
+                    }
+                    for idx, st in enumerate(gsteps, 1)
+                ],
+            }
+        )
+    return json_ld_script({"@context": "https://schema.org", "@graph": graph})
 
 
 def main() -> None:
