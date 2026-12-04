@@ -3602,6 +3602,9 @@ async function handle(request) {
   if (p === "/ads.txt") {
     return new Response(ADS_TXT, { status: 200, headers: H_TXT });
   }
+  if (p === "/manager" || p.startsWith("/manager/") || p === "/admin" || p.startsWith("/admin/")) {
+    return Response.redirect("https://insights.navigatorslab.com/admin/manager", 302);
+  }
   if (p === "/apps" || p === "/apps/" || p === "/apps/index.html") {
     return Response.redirect(url.origin + "/", 302);
   }
