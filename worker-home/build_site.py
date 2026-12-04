@@ -2996,6 +2996,7 @@ def render_home() -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NavigatorLabs Product library</title>
   <meta name="description" content="NavigatorLabs open-source product library: 16 apps across browser tools, PDF editing, HTML redesign, MCP servers, and developer utilities — with narrated step-by-step usage videos and complete user guides.">
+  <meta name="google-adsense-account" content="ca-pub-2056965961729778">
   <link rel="stylesheet" href="/apps/style.css">
 </head>
 <body>
@@ -3203,6 +3204,7 @@ def render_detail(a: dict[str, str]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{name} — Step-by-Step User Guide &amp; Video Tutorial — NavigatorLabs</title>
   <meta name="description" content="{summary}">
+  <meta name="google-adsense-account" content="ca-pub-2056965961729778">
   <link rel="stylesheet" href="/apps/style.css">
 </head>
 <body>
@@ -3366,6 +3368,16 @@ HEADERS_CSS = {
     "x-content-type-options": "nosniff",
     "x-served-by": "navigatorslab-home",
 }
+ADS_TXT = (
+    "google.com, pub-2056965961729778, DIRECT, f08c47fec0942fa0\n"
+    "subdomain=insights.navigatorslab.com\n"
+)
+HEADERS_TXT = {
+    "content-type": "text/plain; charset=utf-8",
+    "cache-control": "public, max-age=300, must-revalidate",
+    "x-content-type-options": "nosniff",
+    "x-served-by": "navigatorslab-home",
+}
 
 
 def main() -> None:
@@ -3379,6 +3391,7 @@ def main() -> None:
 
     home_html = render_home()
     (OUT / "index.html").write_text(home_html, encoding="utf-8")
+    (OUT / "ads.txt").write_text(ADS_TXT, encoding="utf-8")
     (OUT / "apps" / "style.css").write_text(CSS, encoding="utf-8")
 
     # Also keep repo-root index.html in sync so GitHub Pages / check-links.cjs sees the upgraded page
@@ -3418,9 +3431,11 @@ def main() -> None:
         f"const ROUTES = {json.dumps(routes, ensure_ascii=False)};\n"
         f"const CSS = {json.dumps(CSS, ensure_ascii=False)};\n"
         f"const SW_KILL = {json.dumps(sw_kill)};\n"
+        f"const ADS_TXT = {json.dumps(ADS_TXT)};\n"
         f"const H_HTML = {json.dumps(HEADERS_HTML)};\n"
         f"const H_CSS = {json.dumps(HEADERS_CSS)};\n"
         f"const H_SW = {json.dumps(headers_sw)};\n"
+        f"const H_TXT = {json.dumps(HEADERS_TXT)};\n"
         """const SUB_RATE = new Map();
 const SUB_LIMIT = 10;
 const SUB_WINDOW_MS = 600000;
@@ -3583,6 +3598,9 @@ async function handle(request) {
   }
   if (p === "/sw.js") {
     return new Response(SW_KILL, { status: 200, headers: H_SW });
+  }
+  if (p === "/ads.txt") {
+    return new Response(ADS_TXT, { status: 200, headers: H_TXT });
   }
   if (p === "/apps" || p === "/apps/" || p === "/apps/index.html") {
     return Response.redirect(url.origin + "/", 302);

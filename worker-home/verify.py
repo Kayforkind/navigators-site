@@ -70,6 +70,12 @@ def home_worker(h):
 CHECKS = [
     ("homepage title", f"{BASE}/", lambda b, h: HOME_TITLE in b),
     ("homepage served by home worker", f"{BASE}/", lambda b, h: home_worker(h)),
+    ("homepage has AdSense ownership meta", f"{BASE}/", lambda b, h: 'name="google-adsense-account" content="ca-pub-2056965961729778"' in b),
+    (
+        "ads.txt serves AdSense record",
+        f"{BASE}/ads.txt",
+        lambda b, h: home_worker(h) and "google.com, pub-2056965961729778, DIRECT, f08c47fec0942fa0" in b and "subdomain=insights.navigatorslab.com" in b and "text/plain" in lh(h).get("content-type", ""),
+    ),
     ("homepage shows 16 apps count", f"{BASE}/", lambda b, h: "16 apps" in b),
     ("homepage links all 16 apps", f"{BASE}/", lambda b, h: all(f"/apps/{s}/" in b for s, _ in SLUGS)),
     ("stylesheet serves", f"{BASE}/apps/style.css", lambda b, h: ".grid" in b and ".card" in b),
